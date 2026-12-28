@@ -1,0 +1,13 @@
+{
+  "name": "nightshift",
+  "private": false,
+  "description": "Nightshift: a booth-ready night racing mini game with car, jet and boat.",
+  "license": "MIT",
+  "scripts": {
+    "start": "python3 -m http.server 5200 -b 127.0.0.1",
+    "test": "node --test drive.test.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  }
+}

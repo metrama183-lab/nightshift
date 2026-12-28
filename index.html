@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NIGHTSHIFT — Neon Run</title>
+<link rel="icon" href="data:,">
+<style>
+body{margin:0;background:#090b20;color:white;font:bold 14px monospace;overflow:hidden;touch-action:none}
+canvas{display:block}
+header,footer{position:fixed;left:4vw;right:4vw;display:flex;align-items:center;justify-content:space-between;text-shadow:0 2px 10px #060921}
+header{top:5vh}footer{bottom:5vh}b{font:italic 1000 clamp(22px,3vw,48px) system-ui;letter-spacing:-.07em}
+i{color:#4efcff}strong{font:italic 900 7vh system-ui;letter-spacing:-.06em}
+:root{--lime:#dcff44}
+[hidden]{display:none!important}
+main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:start;justify-content:center;padding:0 6vw;background:linear-gradient(90deg,#040818f7,#060818a8 35%,transparent 72%)}
+h1{font:italic 1000 clamp(42px,7.6vw,145px)/1 system-ui;letter-spacing:-.085em;margin:0 0 5vh -.045em}
+nav{display:flex;gap:8px}
+button{font:inherit;cursor:pointer;border:none;color:inherit;padding:14px 20px;background:#11172cc9;letter-spacing:.08em;border-bottom:2px solid #ffffff42}
+button:hover,button:focus-visible{background:#323e5e;outline:2px solid white}
+button:disabled{opacity:.5;cursor:default;outline:0}
+#garage{display:flex;align-items:center;width:min(355px,88vw);margin:12px 0 0;gap:7px}
+#garage button{padding:10px;font-size:18px;border:0}
+#garage div{flex:1;text-align:center;white-space:nowrap}
+#power{display:block;font:12px system-ui;color:#afc3d5}
+#garage #buy{padding:10px 8px;font-size:12px;letter-spacing:0;background:#1c3641;color:var(--lime)}
+#buy:disabled{opacity:.85}
+#credits{position:fixed;right:4vw;top:5vh;color:var(--lime);text-shadow:0 1px 4px #000;font-size:17px}
+button[aria-pressed=true]{color:var(--lime);border-color:currentColor}
+#start{background:var(--lime);color:#101321;font:italic 900 18px system-ui;padding:14px 30px}
+#start:hover{background:white}
+#actions{display:flex;gap:10px}
+#free{border:1px solid #a7c9e4;background:#08142ce6;color:#fff}
+#free:hover{background:#193555}
+#score{color:var(--lime);font-size:18px}
+#notice{position:fixed;left:50%;top:15%;transform:translateX(-50%);font:italic 900 22px system-ui;color:var(--lime);text-shadow:0 2px 6px black}
+#notice.hit{color:#ff795f}
+p{font:600 16px system-ui;margin:22px 0 8px}
+small{color:#c1d0e5;margin-bottom:4vh;font-size:13px}
+#home{padding:9px}
+#level{display:flex;align-items:center;text-align:left;gap:12px;width:min(335px,88vw);margin-top:18px;border:1px solid #aec5de66;padding:7px 14px}
+#level:after{content:'›';margin-left:auto;color:var(--lime);font-size:26px}
+#level svg{width:78px;height:52px}
+#routes{width:min(1060px,91vw);max-height:85dvh;background:#070f1af5;color:white;padding:20px;border:1px solid #415467;overscroll-behavior:contain;touch-action:pan-y}
+#routes::backdrop{background:#02050bc7;backdrop-filter:blur(7px)}
+#routes h2{font:italic 900 26px system-ui;letter-spacing:-.04em;margin:0 0 18px}
+#routes form{float:right}
+#routes button{padding:10px;text-align:left;min-width:0}
+#circuits{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+#circuits button{background:linear-gradient(135deg,#172838,#0a1422);border:1px solid #48627575;letter-spacing:0}
+#circuits button:hover,#circuits button[aria-pressed=true]{border-color:var(--lime);background:#1c3040}
+#circuits span{display:block;color:#afbecd;font-size:12px;margin-top:5px}
+#circuits svg{display:block;width:100%;height:clamp(82px,18vh,160px);margin-bottom:10px}
+#routes p{color:#bccee0;font:13px monospace;margin-bottom:0}
+@media(max-width:900px){#circuits{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){#circuits{grid-template-columns:repeat(2,1fr)}#routes{padding:12px}#level{width:100%}}
+#level:not([hidden])+p{margin-top:11px}
+#level:focus-visible{outline:2px solid var(--lime)}
+#navpanel,#cluster{position:fixed;filter:drop-shadow(0 1px 5px #060d1f)}
+#navpanel{left:4vw;bottom:10vh}
+#map{width:clamp(110px,15vw,190px);aspect-ratio:1;border-radius:50%;border:2px solid #b0e4fa80;opacity:.9}
+#district{display:block;text-align:center;margin-bottom:8px}
+#cluster{right:4vw;bottom:15vh;width:clamp(124px,15vw,195px);text-align:right}
+#dial{position:fixed;width:clamp(176px,22vw,325px);bottom:3vh;right:2vw;filter:drop-shadow(0 4px 8px #0009)}
+#hud.inside #dial,#dial:not([hidden])~footer span:last-child{display:none}
+#cluster:not([hidden]){bottom:calc(3vh + clamp(100px,12.5vw,185px))}
+#gear{font:italic 900 24px system-ui;color:var(--lime);float:left}
+#gear.shifting{color:#4efcff}
+#rpm{clear:both;height:5px;background:#08112099;border:1px solid #ffffff63}
+#rev{height:100%;background:var(--lime)}
+#health{display:inline-block;line-height:32px}
+#health.critical{color:#ff8a66}
+#sound,#view{padding:8px;font-size:12px}
+#interior{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
+#turn{text-align:center;display:block;color:var(--lime);margin-top:5px}
+#hud.inside #cluster,#hud.inside footer span:last-child{display:none}
+#hud.inside #navpanel{bottom:7vh}
+#hud.inside #map{width:clamp(82px,11vw,142px)}
+#hud.inside footer{bottom:2vh}
+#navpanel:not([hidden])~#notice{top:42vh}
+#navpanel:not([hidden])~footer #time{font-size:16px}
+#next{background:#1c384d}
+#touch{position:fixed;bottom:13vh;inset-inline:3vw;display:none;justify-content:space-between}
+#touch button{padding:15px 12px;user-select:none}
+@media(pointer:coarse){#touch{display:flex}small{display:none}p{margin-bottom:22px}#navpanel,#cluster{bottom:23vh}}
+@media(max-height:570px){#navpanel{bottom:12vh}#map{width:94px}#district{font-size:11px}#cluster{bottom:17vh}#touch{bottom:2vh}#menu{gap:8px}h1,p,small{margin-block:0}#level{margin-top:0}}
+@media(max-aspect-ratio:1/1){
+main{justify-content:flex-end;padding-bottom:5vh;background:linear-gradient(#02091cc9,transparent 26%,transparent 48%,#020718fa 72%)}
+h1{position:absolute;top:6vh;font-size:14vw}
+p{font-size:14px}nav,#actions{width:100%}nav button,#actions button{flex:1;padding:12px 4px}
+#distance{max-width:39%;text-align:right}#score{font-size:15px}
+#sound{display:none}#view{font-size:11px}#hud.inside #navpanel{bottom:24vh}
+#credits{top:2vh}#garage{width:100%}#level svg{height:36px}#level{margin-top:9px}
+}
+@media(pointer:coarse){#touch{bottom:2vh}footer{bottom:10vh}#dial{bottom:10vh}#cluster:not([hidden]){bottom:calc(10vh + clamp(100px,12.5vw,185px))}}
+@media(max-height:510px){#menu{gap:4px}#garage,#level,#level:not([hidden])+p{margin:0}#level svg{height:27px}#level{padding-block:2px}nav button,#actions button{padding-block:8px}#menu small{display:none}}
+#openStudio{color:#dcff44;border:1px solid #dfff5955;background:#0c1427c9;padding:12px 17px;margin-left:10px;font-size:12px}
+#menu.inspect{justify-content:space-between;align-items:center;background:linear-gradient(#0007,transparent 18%,transparent 73%,#000b);padding:4vh 4vw}
+#menu.inspect #credits{top:auto;bottom:5vh}
+#menu.inspect :is(h1,#actions,#keys,#level,#goal){display:none}
+#menu.inspect #garage{width:min(440px,90vw);padding:10px;border:1px solid #ffffff26;background:#07121ce0}
+#orbit{position:fixed;inset:15vh 0 20vh;cursor:grab;outline:none;touch-action:none}
+#orbit:active{cursor:grabbing}
+#orbit span{position:absolute;bottom:0;width:100%;text-align:center;letter-spacing:.18em;font-size:11px;color:#d6e7f2}
+@media(max-width:690px){#openStudio{padding:9px 5px;margin:0}#menu.inspect #credits{top:12vh;bottom:auto}#menu.inspect nav{width:96vw}nav button{font-size:12px}}
+@media(max-height:550px){#menu.inspect nav button{padding-block:7px}#menu.inspect #garage{padding:2px}#orbit span{display:none}}
+</style>
+<main id="menu">
+  <span id="credits"></span>
+  <h1>NIGHT<i>SHIFT</i></h1>
+  <nav aria-label="Vehicle">
+    <button data-mode="car">CAR</button><button data-mode="jet">JET</button><button data-mode="boat">BOAT</button>
+    <button id="openStudio">GARAGE 360°</button>
+  </nav>
+  <div id="orbit" hidden tabindex="0" aria-label="Rotate vehicle by dragging or with arrow keys"><span>DRAG TO ROTATE　 /　 SCROLL TO ZOOM</span></div>
+  <div id="garage">
+    <button id="prevModel" aria-label="Previous vehicle">‹</button>
+    <div><span id="model"></span><span id="power"></span></div>
+    <button id="nextModel" aria-label="Next vehicle">›</button>
+    <button id="buy"></button>
+  </div>
+  <button id="level" aria-haspopup="dialog" aria-label="Change route"></button>
+  <p id="goal"></p><small id="keys"></small>
+  <div id="actions"><button id="start">START RUN　→</button><button id="free">FREE ROAD ∞</button><button id="next" hidden>NEXT →</button></div>
+</main>
+<dialog id="routes" aria-labelledby="routeTitle">
+  <form method="dialog"><button aria-label="Close">✕</button></form>
+  <h2 id="routeTitle">SELECT ROUTE</h2>
+  <div id="circuits"></div>
+  <p><span style="color:#ff5362">●</span> Start / finish　 → Direction</p>
+</dialog>
+<section id="hud" hidden>
+  <canvas id="interior" hidden></canvas>
+  <header><button id="home">← MENU</button><button id="view" aria-pressed="false">VIEW · C</button><button id="sound">SOUND</button><span id="score"></span><span id="distance"></span></header>
+  <div id="navpanel"><span id="district"></span><canvas width="330" height="330" id="map" aria-label="Route map"></canvas><span id="turn"></span></div>
+  <div id="cluster"><span id="gear"></span><span id="health"></span><div id="rpm"><div id="rev"></div></div></div>
+  <canvas id="dial" width="600" height="330" aria-label="Speedometer"></canvas>
+  <div id="notice" role="status"></div>
+  <footer><span id="time"></span><span><strong id="speed"></strong> KM/H</span></footer>
+  <div id="touch"><button data-key="ArrowLeft">◀</button><button data-key="ArrowRight">▶</button>
+    <button data-key="ArrowDown">↓</button><button data-key="ArrowUp">↑</button><button data-key="Space" id="special"></button></div>
+</section>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js"}}</script>
+<script type="module" src="run.js?v=repo1"></script>
+</html>
