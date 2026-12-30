@@ -2,10 +2,6 @@
 
 Nightshift is a night racing mini game for a Cloud9 event booth. A visitor picks a car, a jet or a boat, starts a short run, and can return to the menu for the next player.
 
-Play in the browser: [https://rifugiozen.me/nightshift/](https://rifugiozen.me/nightshift/)
-
-The GitHub Pages address [https://metrama183-lab.github.io/nightshift/](https://metrama183-lab.github.io/nightshift/) redirects to the same demo.
-
 ## What you can do
 
 - Drive a car through a night city with traffic, tunnels, bridges and curved circuits
